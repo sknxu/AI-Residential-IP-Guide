@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="485" viewBox="0 0 1060 485" role="img" aria-labelledby="t d">
+  <title id="t">一个节点，两种上网模式</title>
+  <desc id="d">电脑和手机分别选择模式。局域网留在本地，国内流量按模式选择直连或代理，其他流量通过 VPS。订阅单独用 HTTPS 下载。</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#2863af"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#0e7666"/></marker>
+    <marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#76509c"/></marker>
+    <style>
+      text {font-family:system-ui,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;text-anchor:middle;font-size:18px;fill:#18324d}
+      .title {font-weight:700;font-size:21px} .small {font-size:16px;fill:#425974}
+      .blue {fill:#235da6} .green {fill:#076a59} .purple {fill:#754894}
+      .path {stroke-width:3;fill:none;stroke-linejoin:round}
+    </style>
+  </defs>
+  <rect width="1060" height="485" rx="20" fill="#f7faff"/>
+  <rect x="22" y="20" width="473" height="435" rx="16" fill="#e8eff8"/>
+  <rect x="515" y="20" width="523" height="435" rx="16" fill="#fff" stroke="#d5e0ed"/>
+  <text x="258" y="59" class="title">本地设备与局域网</text>
+  <text x="775" y="59" class="title">互联网</text>
+  <g fill="#fff" stroke="#b6cadf" stroke-width="1.5">
+    <rect x="46" y="108" width="166" height="80" rx="12"/>
+    <rect x="46" y="243" width="166" height="80" rx="12"/>
+    <rect x="274" y="152" width="195" height="126" rx="12"/>
+    <rect x="274" y="81" width="195" height="42" rx="12"/>
+  </g>
+  <text x="129" y="141" class="title">电脑</text><text x="129" y="168" class="small">全部公网走代理</text>
+  <text x="129" y="276" class="title">手机</text><text x="129" y="303" class="small">国内直连·国外代理</text>
+  <text x="371" y="108">局域网服务</text>
+  <text x="371" y="190" class="title">Mihomo</text>
+  <text x="371" y="223">每台设备独立</text><text x="371" y="250">按规则选路</text>
+  <path class="path" stroke="#2863af" d="M212 148H239V188H273" marker-end="url(#a)"/>
+  <path class="path" stroke="#2863af" d="M212 283H239V243H273" marker-end="url(#a)"/>
+  <path class="path" stroke="#0e7666" d="M371 152V125" marker-end="url(#b)"/>
+  <rect x="834" y="101" width="179" height="100" rx="12" fill="#e6f7f1" stroke="#8cd6c4"/>
+  <text x="924" y="141" class="title green">国内目标</text><text x="924" y="171" class="small">按所选模式</text>
+  <path class="path" stroke="#0e7666" d="M469 183H548V151H832" marker-end="url(#b)"/>
+  <text x="686" y="130" class="green">国内直连时</text>
+  <rect x="568" y="230" width="189" height="83" rx="12" fill="#e8f2ff" stroke="#9cc0ec"/>
+  <text x="662" y="263" class="title blue">VPS · 节点</text><text x="662" y="292" class="small">SS2022 · TCP / UDP</text>
+  <path class="path" stroke="#2863af" d="M469 242H520V271H566" marker-end="url(#a)"/>
+  <path class="path" stroke="#2863af" d="M757 271H832" marker-end="url(#a)"/>
+  <path class="path" stroke="#2863af" d="M788 271V182H832" marker-end="url(#a)"/>
+  <rect x="834" y="230" width="179" height="83" rx="12" fill="#e8f2ff" stroke="#9cc0ec"/>
+  <text x="924" y="263" class="title blue">国外及未命中</text><text x="924" y="292" class="small">始终经节点</text>
+  <rect x="568" y="355" width="445" height="74" rx="12" fill="#f5edfb" stroke="#ceafe1"/>
+  <text x="790" y="385" class="purple title">同一 VPS · Caddy</text><text x="790" y="411" class="small">HTTPS 8443 · 仅下载配置</text>
+  <path class="path" stroke="#76509c" d="M568 392H371V280" stroke-dasharray="8 6" marker-end="url(#c)"/>
+  <text x="198" y="386" class="purple">一条私有订阅</text><text x="198" y="412" class="small">更新时才下载</text>
+</svg>

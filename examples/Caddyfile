@@ -1,0 +1,38 @@
+{
+    admin off
+    persist_config off
+    auto_https off
+    servers {
+        protocols h1 h2
+    }
+    log default {
+        output discard
+    }
+}
+
+https://sub.example.com:8443 {
+    bind 0.0.0.0
+    tls /etc/private-sub/tls/fullchain.pem /etc/private-sub/tls/privkey.pem
+    header {
+        -Server
+        Cache-Control "private, no-store, max-age=0"
+        Referrer-Policy "no-referrer"
+        X-Content-Type-Options "nosniff"
+        X-Robots-Tag "noindex, nofollow"
+    }
+    @download {
+        path /v1/__RANDOM_TOKEN__/config.yaml
+        method GET HEAD
+    }
+    handle @download {
+        root * /srv/private-sub
+        rewrite * /config.yaml
+        header Content-Type "text/yaml; charset=utf-8"
+        header Profile-Update-Interval "12"
+        encode gzip
+        file_server
+    }
+    handle {
+        respond 404
+    }
+}

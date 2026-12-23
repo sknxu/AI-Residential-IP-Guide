@@ -1,0 +1,126 @@
+# 教学模板。先在私有副本中替换文档地址、端口、密钥。规则集合只含少量样本。
+mode: rule
+allow-lan: false
+mixed-port: 7890
+bind-address: 127.0.0.1
+ipv6: false
+log-level: warning
+geo-auto-update: false
+profile:
+  store-selected: true
+
+proxies:
+  - name: 全部公网走代理
+    type: ss
+    server: 192.0.2.10
+    port: 34567
+    cipher: 2022-blake3-aes-256-gcm
+    password: "__SS2022_KEY__"
+    udp: true
+  # 这个直连选项只供国内规则引用。其他请求由末尾的 MATCH 决定。
+  - name: 国内直连·国外代理
+    type: direct
+    udp: true
+
+proxy-groups:
+  - name: 上网模式
+    type: select
+    proxies: [全部公网走代理, 国内直连·国外代理]
+    url: https://www.baidu.com/favicon.ico
+    interval: 0
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: whitelist
+  fake-ip-filter:
+    - "rule-set:cn-domains"
+  use-hosts: false
+  use-system-hosts: false
+  respect-rules: false
+  prefer-h3: false
+  default-nameserver:
+    - "https://1.1.1.1/dns-query#全部公网走代理"
+  nameserver:
+    - "https://1.1.1.1/dns-query#全部公网走代理"
+  direct-nameserver:
+    - "https://223.5.5.5/dns-query#上网模式"
+  direct-nameserver-follow-policy: true
+  fallback: []
+  # 本例用 IP 访问内网。保留域在内核本地返回 NXDOMAIN，防止交给公共解析器。
+  # 有私有 DNS 时，按第五章逐域替换并验证。
+  nameserver-policy:
+    "+.lan": "rcode://name_error"
+    "+.home.arpa": "rcode://name_error"
+    "+.local": "rcode://name_error"
+    "+.ts.net": "rcode://name_error"
+
+sniffer:
+  enable: true
+  parse-pure-ip: true
+  override-destination: false
+  sniff:
+    HTTP:
+      ports: [80, 8080]
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443]
+
+rule-providers:
+  cn-domains:
+    type: inline
+    behavior: domain
+    payload:
+      - +.cn
+      - +.baidu.com
+      - +.bdstatic.com
+      - +.taobao.com
+      - +.tmall.com
+      - +.alicdn.com
+      - +.alipay.com
+      - +.jd.com
+      - +.360buyimg.com
+      - +.qq.com
+      - +.wechat.com
+      - +.bytedance.com
+      - +.douyin.com
+      - +.bilibili.com
+      - +.163.com
+      - +.zhihu.com
+      - +.gitee.com
+      - myip.ipip.net
+  cn-ipv4:
+    type: inline
+    behavior: ipcidr
+    payload:
+      - 223.5.5.5/32
+      - 223.6.6.6/32
+
+rules:
+  - DST-PORT,53,REJECT
+  - DST-PORT,853,REJECT
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,169.254.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  - IP-CIDR6,::1/128,DIRECT,no-resolve
+  - IP-CIDR6,fc00::/7,DIRECT,no-resolve
+  - IP-CIDR6,fe80::/10,DIRECT,no-resolve
+  - IP-CIDR6,::/0,REJECT,no-resolve
+  - DOMAIN-SUFFIX,lan,DIRECT
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,home.arpa,DIRECT
+  - DOMAIN-SUFFIX,ts.net,DIRECT
+  - DOMAIN-SUFFIX,github.com,全部公网走代理
+  - DOMAIN-SUFFIX,githubusercontent.com,全部公网走代理
+  - DOMAIN-SUFFIX,google.com,全部公网走代理
+  - DOMAIN-SUFFIX,youtube.com,全部公网走代理
+  - DOMAIN,api4.ipify.org,全部公网走代理
+  - RULE-SET,cn-domains,上网模式
+  - RULE-SET,cn-ipv4,上网模式
+  - MATCH,全部公网走代理
