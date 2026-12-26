@@ -520,24 +520,57 @@ https://sub.example.com:8443 {
 
 ### 6.3　让续期后的证书真正生效
 
-若采用上面的 Certbot 方案，证书名为 `private-sub`。将下面的脚本保存为 `/etc/letsencrypt/renewal-hooks/deploy/50-private-sub`，属主为 root，权限 `0700`。首次启动时也执行一次。其他签发工具可使用同样的部署逻辑。
+若采用上面的 Certbot 方案，证书名为 `private-sub`。将下面的脚本保存为 `/etc/letsencrypt/renewal-hooks/deploy/50-private-sub`，属主为 root，权限 `0700`，并把 `sub.example.com` 换成自己的域名。首次启动时也执行一次。其他签发工具可使用同样的部署逻辑。
 
 ```sh
 #!/bin/sh
 set -eu
 src=/etc/letsencrypt/live/private-sub
 [ "${RENEWED_LINEAGE:-$src}" = "$src" ] || exit 0
-dest=/etc/private-sub/tls
-install -d -o root -g caddy -m 0750 "$dest"
+host=sub.example.com
+cur=/etc/private-sub/tls
+new=$cur.new
+old=$cur.old
+
+# 上次若在切换途中断电，先把旧的一对放回去
+if [ ! -d "$cur" ] && [ -d "$old" ]; then mv "$old" "$cur"; fi
+
+# 1. 新的一对先放到旁边，检查全过才往下走，此时在用的文件没动过
+rm -rf "$new"
+install -d -o root -g caddy -m 0750 "$new"
 for file in fullchain.pem privkey.pem
 do
-  install -o root -g caddy -m 0640 "$src/$file" "$dest/$file"
+  install -o root -g caddy -m 0640 "$src/$file" "$new/$file"
 done
+openssl x509 -in "$new/fullchain.pem" -noout -checkend 86400
+openssl x509 -in "$new/fullchain.pem" -noout -checkhost "$host" | grep -q 'does match'
+cert_key=$(openssl x509 -in "$new/fullchain.pem" -noout -pubkey)
+file_key=$(openssl pkey -in "$new/privkey.pem" -pubout)
+[ "$cert_key" = "$file_key" ]
+
+# 2. 两个文件一起换。后面任何一步失败，都换回旧的一对并重启
+ok=0
+finish() {
+  [ "$ok" = 0 ] || return 0
+  echo '换证失败' >&2
+  if [ -d "$old" ]; then
+    rm -rf "$cur"
+    mv "$old" "$cur"
+    systemctl restart caddy && echo '已恢复旧证书' >&2
+  fi
+}
+rm -rf "$old"
+trap finish EXIT
+trap 'exit 1' HUP INT TERM
+if [ -d "$cur" ]; then mv "$cur" "$old"; fi
+mv "$new" "$cur"
 runuser -u caddy -- caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 systemctl restart caddy
+systemctl is-active --quiet caddy
+ok=1
 ```
 
-第一次执行前确认域名、令牌和私有文件已就绪。换证时先保留上一对有效证书和私钥，检查不通过就恢复这一对文件。模板关闭管理接口，换证仅重启独立订阅服务。
+第一次执行前确认域名、令牌和私有文件已就绪。脚本先检查新证书的有效期、域名和私钥是否配对，再把两个文件一起换上。配置检查或重启失败时，自动换回上一对，旧的一对留在 `/etc/private-sub/tls.old`。看到「换证失败」要去查原因，旧证书到期前必须修好。模板关闭管理接口，换证仅重启独立订阅服务。
 
 ```bash
 sudo /etc/letsencrypt/renewal-hooks/deploy/50-private-sub
